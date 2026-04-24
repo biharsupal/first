@@ -1,1 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Typing Master - Free online typing speed test with WPM and accuracy.">
+<title>Typing Master</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:Arial,sans-serif;background:#0f172a;color:#fff;display:flex;justify-content:center;align-items:center;min-height:100vh;padding:20px}
+.container{background:#1e293b;padding:30px;border-radius:20px;max-width:760px;width:100%;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+h1{text-align:center;margin-bottom:18px;font-size:36px}
+#quote{font-size:28px;line-height:1.6;background:#334155;padding:14px 18px;border-radius:12px;margin:16px 0;min-height:64px;text-align:center}
+textarea{width:100%;height:130px;border:none;border-radius:12px;padding:15px;font-size:20px;resize:none;outline:none}
+.controls{display:flex;gap:10px;justify-content:center;margin:14px 0;flex-wrap:wrap}
+button{padding:12px 18px;border:none;border-radius:12px;background:#38bdf8;color:#00111a;font-size:18px;font-weight:bold;cursor:pointer}
+button:hover{background:#0ea5e9}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:15px}
+.card{background:#334155;padding:14px;border-radius:12px;text-align:center}
+.label{font-size:14px;color:#cbd5e1}
+.value{font-size:28px;font-weight:bold;margin-top:6px}
+#result{display:none;margin-top:18px;background:#334155;padding:15px;border-radius:12px;max-height:260px;overflow:auto}
+footer{text-align:center;margin-top:16px;color:#94a3b8;font-size:14px}
+@media(max-width:600px){h1{font-size:28px}#quote{font-size:22px}.stats{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="container">
+<h1>Typing Master</h1>
+<div id="quote"></div>
+<textarea id="input" placeholder="Start typing here..."></textarea>
+<div class="controls">
+<button onclick="changeTime(-15)">-15s</button>
+<button onclick="changeTime(15)">+15s</button>
+<button onclick="resetGame()">Restart</button>
+</div>
+<div class="stats">
+<div class="card"><div class="label">Time</div><div class="value"><span id="time">60</span>s</div></div>
+<div class="card"><div class="label">WPM</div><div class="value" id="wpm">0</div></div>
+<div class="card"><div class="label">Accuracy</div><div class="value"><span id="acc">100</span>%</div></div>
+</div>
+<div id="result"></div>
+<footer>Free Typing Speed Test Website<br><small>How to publish on Google: Save this file as index.html → Upload to GitHub Pages / Netlify / Vercel → Submit site to Google Search Console.</small></footer>
+</div>
+<script>
+const quoteEl=document.getElementById('quote');
+const input=document.getElementById('input');
+const timeEl=document.getElementById('time');
+const wpmEl=document.getElementById('wpm');
+const accEl=document.getElementById('acc');
+const result=document.getElementById('result');
+const words=['ability','apple','banana','computer','school','typing','future','success','keyboard','english','challenge','winner','master','focus','coding','friend','window','market','travel','dream','mobile','internet','google','website'];
+let currentWord='';
+let time=60,initialTime=60,timer=null,started=false;
+let correctChars=0,totalChars=0,totalWords=0;
+let history=[];
+function nextWord(){currentWord=words[Math.floor(Math.random()*words.length)];quoteEl.textContent=currentWord;input.value='';input.focus();}
+function startTimer(){timer=setInterval(()=>{time--;timeEl.textContent=time;updateStats();if(time<=0){clearInterval(timer);input.disabled=true;showResult();}},1000)}
+function updateStats(){const elapsed=Math.max(1,initialTime-time);const wpm=Math.round((correctChars/5)/elapsed*60);const acc=Math.round((correctChars/Math.max(totalChars,1))*100);wpmEl.textContent=wpm;accEl.textContent=isFinite(acc)?acc:100;}
+input.addEventListener('input',()=>{if(!started){started=true;startTimer();}const typed=input.value;if(typed.endsWith(' ')){
+const val=typed.trim();totalWords++;totalChars+=val.length;let matched=0;for(let i=0;i<val.length;i++){if(val[i]===currentWord[i]) matched++;}
+correctChars+=matched;history.push({word:currentWord,typed:val,correct:val===currentWord});updateStats();nextWord();}});
+function showResult(){updateStats();const wrong=history.filter(x=>!x.correct);result.style.display='block';result.innerHTML='<h3>Test Finished</h3><p><b>Total Time:</b> '+initialTime+' sec</p><p><b>Final WPM:</b> '+wpmEl.textContent+'</p><p><b>Accuracy:</b> '+accEl.textContent+'%</p><hr><h3>Wrong Words</h3>'+(wrong.length?wrong.map(x=>'<div style="padding:8px;margin:6px 0;background:#7f1d1d;border-radius:8px">Word: '+x.word+' | Typed: '+x.typed+'</div>').join(''):'<div>No wrong words 🎉</div>');}
+function changeTime(v){if(started)return;time=Math.max(15,time+v);initialTime=time;timeEl.textContent=time;}
+function resetGame(){clearInterval(timer);time=60;initialTime=60;started=false;correctChars=0;totalChars=0;totalWords=0;history=[];input.disabled=false;timeEl.textContent='60';wpmEl.textContent='0';accEl.textContent='100';result.style.display='none';nextWord();}
+nextWord();
+</script>
+</body>
+</html>
 
